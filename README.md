@@ -12,7 +12,8 @@ The API of [Bodega](https://github.com/mergesort/Bodega) 3.0.0 over rule.codes' 
 | `DiskStorageEngine` | [file-system](https://github.com/rule-codes/file-system). One file for each key, under the same name, so a folder it wrote is read and written as before |
 | `CacheKey`'s hash | [ietf-rfc-1321](https://github.com/rule-codes/ietf-rfc-1321) (MD5) |
 | `FileManager.Directory` | the standard folders of [kernel](https://github.com/rule-codes/kernel) |
-| `ObjectStorage`, `StorageEngine` | Bodega's code |
+| `ObjectStorage` | Bodega's code, which encodes and decodes with [json](https://github.com/rule-codes/json) what Foundation's `JSONEncoder` and `JSONDecoder` write and read |
+| `StorageEngine` | Bodega's code |
 
 ## Swapping it in
 
@@ -48,14 +49,13 @@ Name the branch `main`: there are no version tags until rule.codes' packages hav
 
 ## Errors and platforms
 
-An error that a failed read or write throws is of another type than Bodega's: `SQLite.Error` of rule.codes' sqlite in place of SQLite.swift's `Result`, and for a file a `CocoaError` whose code may be a general one (`fileReadUnknown`, `fileWriteUnknown`).
+An error that a failed read or write throws is of another type than Bodega's: `SQLite.Error` of rule.codes' sqlite in place of SQLite.swift's `Result`, and for a file a `CocoaError` whose code may be a general one (`fileReadUnknown`, `fileWriteUnknown`). An object that cannot be encoded or decoded throws `EncodingError` or `DecodingError` as before, with other descriptions. The JSON that `ObjectStorage` writes keeps the members of an object in the order they were coded in.
 
 Linux: the original does not build there, so nothing is proven for Linux.
 
 ## What differs from Bodega 3.0.0
 
 - compile `Tests/BodegaTests/StorageReadFailureTests.swift`: the file opens the database with SQLite.swift, which cannot stand in one package graph with rule.codes' sqlite. Its five tests stand in `Tests/Bodega Fork Tests`, with the database opened by rule.codes' handle and each expectation kept; the row count above SQLite's parameter limit is a fixed 250,001.
-- fallback `Bodega.ObjectStorage`: objects are still encoded and decoded by Foundation's `JSONEncoder` and `JSONDecoder`, as Bodega does, because rule.codes' json writes a `URL` or `Data` in another form; rule-codes/json#10. **The fork is not finished until then.**
 
 ## License
 

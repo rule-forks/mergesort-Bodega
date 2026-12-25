@@ -1,11 +1,9 @@
 public import Foundation
+internal import JSON
+internal import JSON_Foundation_Integration
 
 public actor ObjectStorage<Object: Codable> {
     private let storage: any StorageEngine
-
-    private let encoder = JSONEncoder()
-
-    private let decoder = JSONDecoder()
 
     public init(storage: any StorageEngine) {
         self.storage = storage
@@ -15,13 +13,13 @@ public actor ObjectStorage<Object: Codable> {
 extension ObjectStorage {
 
     public func store(_ object: Object, forKey key: CacheKey) async throws {
-        let data = try self.encoder.encode(object)
+        let data = try JSON.Foundation.encode(object)
 
         try await self.storage.write(data, key: key)
     }
 
     public func store(_ objectsAndKeys: [(key: CacheKey, object: Object)]) async throws {
-        let dataAndKeys = try objectsAndKeys.map({ try ($0.key, self.encoder.encode($0.object)) })
+        let dataAndKeys = try objectsAndKeys.map({ try ($0.key, JSON.Foundation.encode($0.object)) })
 
         try await self.storage.write(dataAndKeys)
     }
@@ -29,13 +27,13 @@ extension ObjectStorage {
     public func object(forKey key: CacheKey) async throws -> Object? {
         guard let data = try await self.storage.read(key: key) else { return nil }
 
-        return try self.decoder.decode(Object.self, from: data)
+        return try JSON.Foundation.decode(Object.self, from: data)
     }
 
     public func objects(forKeys keys: [CacheKey]) async throws -> [Object] {
         let dataItems = try await self.storage.read(keys: keys)
 
-        return try dataItems.map({ try self.decoder.decode(Object.self, from: $0) })
+        return try dataItems.map({ try JSON.Foundation.decode(Object.self, from: $0) })
     }
 
     public func objectsAndKeys(keys: [CacheKey]) async throws -> [(key: CacheKey, object: Object)] {
@@ -53,14 +51,14 @@ extension ObjectStorage {
     public func allObjects() async throws -> [Object] {
         let dataItems = try await self.storage.readAllData()
 
-        return try dataItems.map({ try self.decoder.decode(Object.self, from: $0) })
+        return try dataItems.map({ try JSON.Foundation.decode(Object.self, from: $0) })
     }
 
     public func allObjectsAndKeys() async throws -> [(key: CacheKey, object: Object)] {
         let records = try await self.storage.readAllDataAndKeys()
 
         return try records.map({ record in
-            (key: record.key, object: try self.decoder.decode(Object.self, from: record.data))
+            (key: record.key, object: try JSON.Foundation.decode(Object.self, from: record.data))
         })
     }
 
