@@ -107,6 +107,8 @@ extension FileSystem {
 
         do throws(File.System.Delete.Error) {
             try File.System.Delete.delete(at: path, contents: .deleted)
+        } catch  where error.isNotFound {
+            return
         } catch {
             throw self.writeFailure(url, error)
         }
