@@ -11,9 +11,9 @@ struct Database: ~Copyable {
     private var handle: SQLite.Handle
     private let dates: DateFormatter
 
-    init(filename: String) throws {
+    init(filename: SQLite.Handle.Filename) throws {
         self.handle = try SQLite.Handle(
-            filename: SQLite.Handle.Filename(rawValue: filename),
+            filename: filename,
             options: [.readwrite, .create, .fullmutex, .uri]
         )
 
@@ -85,7 +85,7 @@ struct Database: ~Copyable {
     }
 
     static func text(_ row: borrowing SQLite.Statement.Row, at index: Ordinal) throws -> String {
-        guard row.kind(at: index) == .text, let text = try row.text(at: index) else {
+        guard try row.kind(at: index) == .text, let text = try row.text(at: index) else {
             throw SQLite.Error(extendedCode: .mismatch, message: "column \(index) holds no text")
         }
 
@@ -93,7 +93,7 @@ struct Database: ~Copyable {
     }
 
     static func data(_ row: borrowing SQLite.Statement.Row, at index: Ordinal) throws -> Data {
-        guard row.kind(at: index) == .blob, let blob = row.blob(at: index) else {
+        guard try row.kind(at: index) == .blob, let blob = try row.blob(at: index) else {
             throw SQLite.Error(extendedCode: .mismatch, message: "column \(index) holds no bytes")
         }
 

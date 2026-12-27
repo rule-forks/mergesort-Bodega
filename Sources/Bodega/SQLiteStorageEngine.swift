@@ -17,7 +17,7 @@ public actor SQLiteStorageEngine: StorageEngine {
 
             let databaseURL = directory.url.appendingPathComponent(filename).appendingPathExtension("sqlite3")
 
-            var database = try Database(filename: databaseURL.absoluteString)
+            var database = try Database(filename: SQLite.Handle.Filename(rawValue: databaseURL.absoluteString))
             try database.prepare()
             self.database = database
         } catch {
@@ -146,7 +146,7 @@ extension SQLiteStorageEngine {
         let counts = try self.database.rows(
             #"SELECT count(DISTINCT "key") FROM "data""#,
             [],
-            { Int($0.integer(at: .zero)) }
+            { Int(try $0.integer(at: .zero)) }
         )
 
         return counts.first ?? 0
