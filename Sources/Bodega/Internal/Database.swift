@@ -61,7 +61,7 @@ struct Database: ~Copyable {
             case .blob(let data): try statement.bind(blob: [UInt8](data).span.bytes, at: position)
             }
 
-            position += .one
+            position = position.successor.saturating()
         }
 
         var elements: [Element] = []
