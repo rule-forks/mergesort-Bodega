@@ -1,8 +1,8 @@
 # mergesort-Bodega
 
-Building this package gives a work under the AGPL 3.0 (`LICENSE`) or under rule.codes' commercial licence, sold at https://rule.codes.
+A fork of [mergesort/Bodega](https://github.com/mergesort/Bodega) 3.0.0: its API over rule.codes' packages. Not affiliated with mergesort.
 
-A fork of `mergesort/Bodega`. Not affiliated with `mergesort`.
+The original is the work of mergesort, under the MIT licence, and is available at the link above. Its code in this fork keeps that licence and its notice (`LICENSE-MIT`). rule.codes' own code is under the AGPL 3.0 only, so the package as a whole is under the AGPL 3.0 (`LICENSE`), or under the [commercial licence](https://rule.codes/licence), which is not on sale yet.
 
 The API of [Bodega](https://github.com/mergesort/Bodega) 3.0.0 over rule.codes' packages, without SQLite.swift and Swift Crypto. What Bodega is and how to use it: [its README](https://github.com/mergesort/Bodega/blob/3.0.0/README.md).
 
@@ -59,6 +59,11 @@ Linux: the original does not build there, so nothing is proven for Linux.
 
 - compile `Tests/BodegaTests/StorageReadFailureTests.swift`: the file opens the database with SQLite.swift, which cannot stand in one package graph with rule.codes' sqlite. Its five tests stand in `Tests/Bodega Fork Tests`, with the database opened by rule.codes' handle and each expectation kept; the row count above SQLite's parameter limit is a fixed 250,001.
 
+## Notice
+
+The names, tests and code of Bodega are Joe Fabisevich's, under the MIT licence in `LICENSE-MIT`. Each file that comes from Bodega keeps its notice.
+
 ## License
 
-This package's own code is under AGPL 3.0 only, in `LICENSE`. rule.codes sells a commercial licence for it at https://rule.codes. The names, tests and code of Bodega are Joe Fabisevich's, under the MIT licence in `LICENSE-MIT`. Each file that comes from Bodega keeps its notice.
+- rule.codes' own code: the AGPL 3.0 only (`LICENSE`), or the [commercial licence](https://rule.codes/licence), which is not on sale yet.
+- The original's code: the MIT licence (`LICENSE-MIT`).
