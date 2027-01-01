@@ -37,6 +37,8 @@ extension ObjectStorage {
     }
 
     public func objectsAndKeys(keys: [CacheKey]) async throws -> [(key: CacheKey, object: Object)] {
+        guard self.storage.batchKeyError(for: keys) == nil else { return [] }
+
         var objectsAndKeys: [(key: CacheKey, object: Object)] = []
 
         for key in keys {
@@ -67,6 +69,10 @@ extension ObjectStorage {
     }
 
     public func removeObject(forKeys keys: [CacheKey]) async throws {
+        if let error = self.storage.batchKeyError(for: keys) {
+            throw error
+        }
+
         for key in keys {
             try await self.storage.remove(key: key)
         }

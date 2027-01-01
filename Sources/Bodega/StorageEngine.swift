@@ -37,6 +37,10 @@ extension StorageEngine {
     }
 
     public func remove(keys: [CacheKey]) async throws {
+        if let error = self.batchKeyError(for: keys) {
+            throw error
+        }
+
         for key in keys {
             try await self.remove(key: key)
         }

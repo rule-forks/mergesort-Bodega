@@ -27,6 +27,10 @@ public actor SQLiteStorageEngine: StorageEngine {
 }
 
 extension SQLiteStorageEngine {
+    fileprivate static func isValid(_ key: CacheKey) -> Bool {
+        !key.stored.utf8.contains(0)
+    }
+
     fileprivate static func placeholders(_ keys: [CacheKey]) -> String {
         Array(repeating: "?", count: keys.count).joined(separator: ", ")
     }
@@ -46,6 +50,8 @@ extension SQLiteStorageEngine {
 extension SQLiteStorageEngine {
 
     public func write(_ data: Data, key: CacheKey) throws {
+        guard Self.isValid(key) else { throw KeyError.embeddedNUL }
+
         let updatedAt = Date()
 
         if try self.keyExists(key) {
@@ -63,6 +69,7 @@ extension SQLiteStorageEngine {
 
     public func write(_ dataAndKeys: [(key: CacheKey, data: Data)]) throws {
         guard !dataAndKeys.isEmpty else { return }
+        guard dataAndKeys.allSatisfy({ Self.isValid($0.key) }) else { throw KeyError.embeddedNUL }
 
         var values: [Database.Value] = []
 
@@ -76,7 +83,9 @@ extension SQLiteStorageEngine {
     }
 
     public func read(key: CacheKey) throws -> Data? {
-        try self.database.rows(
+        guard Self.isValid(key) else { return nil }
+
+        return try self.database.rows(
             #"SELECT "value" FROM "data" WHERE ("key" = ?) LIMIT 1"#,
             [.text(key.stored)],
             { try Database.data($0, at: .zero) }
@@ -84,7 +93,9 @@ extension SQLiteStorageEngine {
     }
 
     public func read(keys: [CacheKey]) async throws -> [Data] {
-        try self.database.rows(
+        guard keys.allSatisfy(Self.isValid) else { return [] }
+
+        return try self.database.rows(
             #"SELECT "value" FROM "data" WHERE ("key" IN (\#(Self.placeholders(keys)))) LIMIT \#(keys.count)"#,
             Self.values(keys),
             { try Database.data($0, at: .zero) }
@@ -92,7 +103,9 @@ extension SQLiteStorageEngine {
     }
 
     public func readDataAndKeys(keys: [CacheKey]) throws -> [(key: CacheKey, data: Data)] {
-        try self.database.rows(
+        guard keys.allSatisfy(Self.isValid) else { return [] }
+
+        return try self.database.rows(
             #"SELECT "key", "value" FROM "data" WHERE ("key" IN (\#(Self.placeholders(keys)))) LIMIT \#(keys.count)"#,
             Self.values(keys),
             Self.record
@@ -108,11 +121,14 @@ extension SQLiteStorageEngine {
     }
 
     public func remove(key: CacheKey) throws {
+        guard Self.isValid(key) else { throw KeyError.embeddedNUL }
+
         try self.database.run(#"DELETE FROM "data" WHERE ("key" = ?)"#, [.text(key.stored)])
     }
 
     public func remove(keys: [CacheKey]) throws {
         guard !keys.isEmpty else { return }
+        guard keys.allSatisfy(Self.isValid) else { throw KeyError.embeddedNUL }
 
         try self.database.run(#"DELETE FROM "data" WHERE ("key" IN (\#(Self.placeholders(keys))))"#, Self.values(keys))
     }
@@ -127,7 +143,9 @@ extension SQLiteStorageEngine {
     }
 
     public func keyExists(_ key: CacheKey) throws -> Bool {
-        try !self.database.rows(
+        guard Self.isValid(key) else { return false }
+
+        return try !self.database.rows(
             #"SELECT "key" FROM "data" WHERE ("key" = ?) LIMIT 1"#,
             [.text(key.stored)],
             { _ in () }
@@ -135,7 +153,9 @@ extension SQLiteStorageEngine {
     }
 
     public func keysExist(_ keys: [CacheKey]) async throws -> [CacheKey] {
-        try self.database.rows(
+        guard keys.allSatisfy(Self.isValid) else { return [] }
+
+        return try self.database.rows(
             #"SELECT "key" FROM "data" WHERE ("key" IN (\#(Self.placeholders(keys))))"#,
             Self.values(keys),
             { CacheKey(verbatim: try Database.text($0, at: .zero)) }
@@ -161,10 +181,22 @@ extension SQLiteStorageEngine {
     }
 
     public func createdAt(key: CacheKey) throws -> Date? {
-        try self.database.date(#"SELECT "createdAt" FROM "data" WHERE ("key" = ?) LIMIT 1"#, key.stored)
+        guard Self.isValid(key) else { return nil }
+
+        return try self.database.date(#"SELECT "createdAt" FROM "data" WHERE ("key" = ?) LIMIT 1"#, key.stored)
     }
 
     public func updatedAt(key: CacheKey) throws -> Date? {
-        try self.database.date(#"SELECT "updatedAt" FROM "data" WHERE ("key" = ?) LIMIT 1"#, key.stored)
+        guard Self.isValid(key) else { return nil }
+
+        return try self.database.date(#"SELECT "updatedAt" FROM "data" WHERE ("key" = ?) LIMIT 1"#, key.stored)
+    }
+}
+
+extension StorageEngine {
+    nonisolated func batchKeyError(for keys: [CacheKey]) -> SQLiteStorageEngine.KeyError? {
+        guard self is SQLiteStorageEngine else { return nil }
+
+        return keys.allSatisfy(SQLiteStorageEngine.isValid) ? nil : .embeddedNUL
     }
 }
