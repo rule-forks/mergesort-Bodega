@@ -1,10 +1,10 @@
 # mergesort-Bodega
 
-A fork of [mergesort/Bodega](https://github.com/mergesort/Bodega) 3.0.0: its API over rule.codes' packages. Not affiliated with mergesort.
+A fork of [mergesort/Bodega](https://github.com/mergesort/Bodega) 3.0.1: its API over rule.codes' packages. Not affiliated with mergesort.
 
 The original is the work of mergesort, under the MIT licence, and is available at the link above. Its code in this fork keeps that licence and its notice (`LICENSE-MIT`). rule.codes' own code is under the AGPL 3.0 only, so the package as a whole is under the AGPL 3.0 (`LICENSE`), or under the [commercial licence](https://rule.codes/licence), which is not on sale yet.
 
-The API of [Bodega](https://github.com/mergesort/Bodega) 3.0.0 over rule.codes' packages, without SQLite.swift and Swift Crypto. What Bodega is and how to use it: [its README](https://github.com/mergesort/Bodega/blob/3.0.0/README.md).
+The API of [Bodega](https://github.com/mergesort/Bodega) 3.0.1 over rule.codes' packages, without SQLite.swift and Swift Crypto. What Bodega is and how to use it: [its README](https://github.com/mergesort/Bodega/blob/3.0.1/README.md).
 
 | Bodega's name | What gives it here |
 |---|---|
@@ -21,7 +21,7 @@ Code that is written against Bodega builds against this package when its manifes
 
 ```swift
 // Bodega's package
-.package(url: "https://github.com/mergesort/Bodega.git", from: "3.0.0")
+.package(url: "https://github.com/mergesort/Bodega.git", from: "3.0.1")
 .product(name: "Bodega", package: "Bodega")
 
 // This fork
@@ -55,7 +55,7 @@ An error that a failed read or write throws is of another type than Bodega's: `S
 
 Linux: the original does not build there, so nothing is proven for Linux.
 
-## What differs from Bodega 3.0.0
+## What differs from Bodega 3.0.1
 
 - compile `Tests/BodegaTests/StorageReadFailureTests.swift`: the file opens the database with SQLite.swift, which cannot stand in one package graph with rule.codes' sqlite. Its five tests stand in `Tests/Bodega Fork Tests`, with the database opened by rule.codes' handle and each expectation kept; the row count above SQLite's parameter limit is a fixed 250,001.
 
